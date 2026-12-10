@@ -37,4 +37,30 @@ public class CoordinatesTest {
     assertEquals(plain, fancy);
     assertEquals(plain.hashCode(), fancy.hashCode());
   }
+
+  @Test
+  public void externalFormPutsTheVersionBeforeTheClassifier() {
+    assertEquals(
+        new Coordinates("com.example", "foo", "jar", "tests", "1.2.3"),
+        Coordinates.fromExternalForm("com.example:foo:1.2.3:tests"));
+  }
+
+  @Test
+  public void externalFormPackagingFollowsAnAtSign() {
+    assertEquals("aar", Coordinates.fromExternalForm("com.example:foo:1.2.3@aar").getExtension());
+  }
+
+  @Test
+  public void externalFormClassifiersAndPackagingCombine() {
+    Coordinates coords = Coordinates.fromExternalForm("com.example:foo:1.2.3:tests@aar");
+
+    assertEquals("tests", coords.getClassifier());
+    assertEquals("aar", coords.getExtension());
+    assertEquals("1.2.3", coords.getVersion());
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void externalFormRejectsTooManyFields() {
+    Coordinates.fromExternalForm("com.example:foo:1.2.3:tests:extra");
+  }
 }

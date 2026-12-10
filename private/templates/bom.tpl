@@ -10,7 +10,6 @@
 
     <dependencyManagement>
         <dependencies>
-{dependencies}
         </dependencies>
     </dependencyManagement>
 </project>

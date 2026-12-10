@@ -85,22 +85,31 @@ pom_file = rule(
     _pom_file_impl,
     doc = """Generate a pom.xml file that lists first-order maven dependencies.
 
-The following substitutions are performed on the template file:
+The template is a valid pom.xml skeleton: it is parsed with Maven's model reader,
+the artifact's coordinates overwrite the template's, and the computed
+dependencies are appended to the `<dependencies>` section the template declares.
+Dependencies have exclusions for any transitive dependencies that occur in
+deploy_env.
+
+Substitution variables may appear anywhere in the template, and generation
+fails if a variable is unknown, or is one the coordinates don't set:
 
   {groupId}: Replaced with the maven coordinates group ID.
   {artifactId}: Replaced with the maven coordinates artifact ID.
   {version}: Replaced by the maven coordinates version.
-  {type}: Replaced by the maven coordinates type, if present (defaults to "jar")
-  {scope}: Replaced by the maven coordinates type, if present (defaults to "compile")
-  {dependencies}: Replaced by a list of maven dependencies directly relied upon
-    by java_library targets within the artifact. Dependencies have exclusions
-    for any transitive dependencies that are occur in deploy_env.
+  `{type}`: Replaced by the maven coordinates packaging, defaulting to "jar".
+  {classifier}: Replaced by the maven coordinates classifier, if set.
 """,
     attrs = {
         "pom_template": attr.label(
             doc = "Template file to use for the pom.xml",
             default = "//private/templates:pom.tpl",
             allow_single_file = True,
+        ),
+        "_pom_generator": attr.label(
+            executable = True,
+            cfg = "exec",
+            default = "//private/tools/java/com/github/bazelbuild/rules_jvm_external/maven:PomGenerator",
         ),
         "target": attr.label(
             doc = "The rule to base the pom file on. Must be a java_library and have a maven_coordinate tag.",

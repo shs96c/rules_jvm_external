@@ -71,6 +71,37 @@ public class Coordinates implements Comparable<Coordinates> {
     this.version = version == null || version.isEmpty() ? "" : version;
   }
 
+  /**
+   * Parses Gradle's external dependency form, {@code
+   * group:artifact[:version[:classifier]][@packaging]}, which Starlark's {@code to_external_form}
+   * produces. Unlike the constructor's grammar, the version is the third field.
+   */
+  public static Coordinates fromExternalForm(String coordinates) {
+    Objects.requireNonNull(coordinates, "Coordinates");
+
+    String main = coordinates;
+    String packaging = null;
+    int packagingStart = coordinates.indexOf('@');
+    if (packagingStart >= 0) {
+      main = coordinates.substring(0, packagingStart);
+      packaging = coordinates.substring(packagingStart + 1);
+    }
+
+    String[] parts = main.split(":");
+    if (parts.length < 2 || parts.length > 4) {
+      throw new IllegalArgumentException(
+          "Bad external form coordinates "
+              + coordinates
+              + ", expected format is group:artifact[:version[:classifier]][@packaging]");
+    }
+
+    String group = parts[0];
+    String artifact = parts[1];
+    String version = parts.length > 2 ? parts[2] : "";
+    String classifier = parts.length > 3 ? parts[3] : "";
+    return new Coordinates(group, artifact, packaging, classifier, version);
+  }
+
   public String getGroupId() {
     return groupId;
   }

@@ -49,6 +49,23 @@ java_test(
 )
 
 java_test(
+    name = "PomGeneratorTest",
+    srcs = ["PomGeneratorTest.java"],
+    test_class = "com.github.bazelbuild.rules_jvm_external.maven.PomGeneratorTest",
+    deps = [
+        "//private/tools/java/com/github/bazelbuild/rules_jvm_external/maven:pom-generator-lib",
+        artifact(
+            "junit:junit",
+            repository_name = "regression_testing_coursier",
+        ),
+        artifact(
+            "org.apache.maven:maven-model",
+            repository_name = "rules_jvm_external_deps",
+        ),
+    ],
+)
+
+java_test(
     name = "MavenPublisherTest",
     srcs = ["MavenPublisherTest.java"],
     env = {

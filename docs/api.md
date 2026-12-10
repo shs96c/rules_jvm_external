@@ -68,16 +68,20 @@ using `bazel run`, or as environment variables in ALL_CAPS form):
 
 This macro also generates a `name-pom` target that creates the `pom.xml` file
 associated with the artifacts. The template used is derived from the (optional)
-`pom_template` argument, and the following substitutions are performed on
-the template file:
+`pom_template` argument. The template is a valid `pom.xml` skeleton: it is
+parsed with Maven's model reader, the artifact's coordinates overwrite the
+template's, and the computed dependencies are appended to the `<dependencies>`
+section the template declares. Any other metadata in the template (name,
+description, licenses, developers, properties, and so on) is kept as-is.
+
+Substitution variables may appear anywhere in the template, and the generation
+fails if a variable is unknown, or is one the coordinates don't set:
 
   * `{groupId}`: Replaced with the maven coordinates group ID.
   * `{artifactId}`: Replaced with the maven coordinates artifact ID.
   * `{version}`: Replaced by the maven coordinates version.
-  * `{type}`: Replaced by the maven coordinates type, if present (defaults to "jar")
-  * `{scope}`: Replaced by the maven coordinates type, if present (defaults to "compile")
-  * `{dependencies}`: Replaced by a list of maven dependencies directly relied upon
-    by java_library targets within the artifact.
+  * `{type}`: Replaced by the maven coordinates packaging, defaulting to "jar".
+  * `{classifier}`: Replaced by the maven coordinates classifier, if set.
 
 The "edges" of the artifact are found by scanning targets that contribute to
 runtime dependencies for the following tags:
@@ -139,14 +143,20 @@ dependencies artifact will be created if the parameter
 Both the BOM and dependencies artifact can be templatised to support
 customisation, but a sensible default template will be used if none is
 provided. The template used is derived from the (optional)
-`pom_template` argument, and the following substitutions are performed on
-the template file:
+`pom_template` argument. The template is a valid `pom.xml` skeleton: it is
+parsed with Maven's model reader, the BOM's coordinates overwrite the
+template's, and the computed dependencies are appended to the
+`<dependencyManagement>` section the template declares.
+
+Substitution variables may appear anywhere in the template, and the
+generation fails if a variable is unknown, or is one the coordinates don't
+set:
 
   * `{groupId}`: Replaced with the maven coordinates group ID.
   * `{artifactId}`: Replaced with the maven coordinates artifact ID.
   * `{version}`: Replaced by the maven coordinates version.
-  * `{dependencies}`: Replaced by a list of maven dependencies directly relied upon
-    by java_library targets within the artifact.
+  * `{type}`: Replaced by the maven coordinates packaging, defaulting to "jar".
+  * `{classifier}`: Replaced by the maven coordinates classifier, if set.
 
 To publish, call the implicit `*.publish` target(s).
 

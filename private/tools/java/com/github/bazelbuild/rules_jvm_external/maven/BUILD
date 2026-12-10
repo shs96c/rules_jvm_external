@@ -102,6 +102,30 @@ java_library(
 )
 
 java_binary(
+    name = "PomGenerator",
+    main_class = "com.github.bazelbuild.rules_jvm_external.maven.PomGenerator",
+    visibility = ["//visibility:public"],
+    runtime_deps = [":pom-generator-lib"],
+)
+
+java_library(
+    name = "pom-generator-lib",
+    srcs = ["PomGenerator.java"],
+    visibility = ["//tests/com/github/bazelbuild/rules_jvm_external/maven:__pkg__"],
+    deps = [
+        "//private/tools/java/com/github/bazelbuild/rules_jvm_external",
+        artifact(
+            "org.apache.maven:maven-model",
+            repository_name = "rules_jvm_external_deps",
+        ),
+        artifact(
+            "org.codehaus.plexus:plexus-xml",
+            repository_name = "rules_jvm_external_deps",
+        ),
+    ],
+)
+
+java_binary(
     name = "outdated",
     srcs = ["Outdated.java"],
     main_class = "com.github.bazelbuild.rules_jvm_external.maven.Outdated",

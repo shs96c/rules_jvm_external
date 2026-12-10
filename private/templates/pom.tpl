@@ -8,6 +8,5 @@
     <version>{version}</version>
 
     <dependencies>
-{dependencies}
     </dependencies>
 </project>
